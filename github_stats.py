@@ -76,7 +76,7 @@ class Queries(object):
         :param path: API path to query
         :param params: Query parameters to be passed to the API
         :param log_prefix: display path in logs (for masking private repo names)
-        :return: deserialized REST JSON output
+        :return: deserialized REST JSON output, or an empty dict for HTTP 204
         """
         if params is None:
             params = dict()
@@ -100,6 +100,8 @@ class Queries(object):
                         headers=headers,
                         params=tuple(params.items()),
                     )
+                if r_async.status == 204:
+                    return {}
                 if r_async.status == 202:
                     wait = min(2 ** (attempt + 1), 30)
                     print(f"[{attempt + 1}/10] {display} returned 202, retrying in {wait}s...")
@@ -121,6 +123,8 @@ class Queries(object):
                             params=tuple(params.items()),
                             timeout=30,
                         )
+                        if r_requests.status_code == 204:
+                            return {}
                         if r_requests.status_code == 202:
                             wait = min(2 ** (attempt + 1), 30)
                             print(f"[{attempt + 1}/10] {display} returned 202, retrying in {wait}s...")
